@@ -6,7 +6,7 @@ import json, html, datetime, pathlib
 from urllib.parse import quote_plus
 
 # ---------------- Settings (change these, then rebuild) ----------------
-SITE = "https://www.marotholielectrical.co.za"   # placeholder until the domain is bought
+SITE = "https://marotholielectricalservices.com"
 NAME = "Marotholi Electrical Services"
 LEGAL = "Marotholi Electrical Services (Pty) Ltd"
 OWNER = "Junior Marotholi"
