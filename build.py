@@ -14,7 +14,7 @@ PHONE_DISPLAY = "069 164 4283"
 PHONE_TEL = "0691644283"
 PHONE_INTL = "+27691644283"
 WHATSAPP = "27691644283"
-EMAIL = "jnrdrops@gmail.com"
+EMAIL = "marotholielectricalservices@gmail.com"
 TODAY = datetime.date.today().isoformat()
 # -----------------------------------------------------------------------
 
