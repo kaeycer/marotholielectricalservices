@@ -3,6 +3,7 @@
 # When the domain is bought, change SITE below and run it again.
 
 import json, html, datetime, pathlib
+from urllib.parse import quote_plus
 
 # ---------------- Settings (change these, then rebuild) ----------------
 SITE = "https://www.marotholielectrical.co.za"   # placeholder until the domain is bought
@@ -23,13 +24,45 @@ esc = html.escape
 BOLT = '<svg viewBox="0 0 24 24" class="nav-bolt" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>'
 SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 100 10 5 5 0 000-10zm0-5l1.5 3h-3L12 2zm0 20l-1.5-3h3L12 22zM2 12l3-1.5v3L2 12zm20 0l-3 1.5v-3L22 12zM4.9 4.9l3.2 1.1-2.1 2.1-1.1-3.2zm14.2 14.2l-3.2-1.1 2.1-2.1 1.1 3.2zM4.9 19.1L6 15.9l2.1 2.1-3.2 1.1zM19.1 4.9L18 8.1 15.9 6l3.2-1.1z"/></svg>'
 
-NAV = [("/electrical-services", "Electrical"), ("/solar-installation", "Solar"), ("/areas", "Areas"), ("/#contact", "Contact")]
+NAV = [("/electrical-services", "Electrical"), ("/solar-installation", "Solar"), ("/backup-power", "Backup power"), ("/areas", "Areas"), ("/quote", "Get a quote")]
 
 WA_LINK = f"https://wa.me/{WHATSAPP}?text=" + "Hi%20Junior%2C%20I%27d%20like%20a%20quote%20for%20"
 QUOTE_MAIL = f"mailto:{EMAIL}?subject=Quote%20request"
 
 CREDENTIAL = f"""<div class="credential">{SUN}<div><strong>SAPVIA-assessed PV GreenCard installer</strong>
 <p>{OWNER} has passed the SAPVIA PV GreenCard Assessment, the South African PV Industry Association's test of solar installation skills, covering both theory and practical work.</p></div></div>"""
+
+
+CALC_ITEMS = [  # (name, note, running watts, surge watts, default count)
+    ("LED lights", "per bulb", 10, 0, 6),
+    ("Wi-Fi router", "", 15, 0, 1),
+    ("TV", "", 100, 0, 1),
+    ("Decoder", "DStv, Openview", 25, 0, 1),
+    ("Phone charging", "per phone", 10, 0, 2),
+    ("Laptop", "", 65, 0, 0),
+    ("Fridge or fridge-freezer", "average use", 150, 800, 1),
+    ("Chest freezer", "average use", 120, 600, 0),
+    ("Desktop computer and screen", "", 200, 0, 0),
+    ("Alarm and cameras", "", 30, 0, 0),
+    ("Fan", "", 60, 0, 0),
+]
+def calc_html():
+    rows = "".join(
+        f'<li data-item="{esc(n)}" data-w="{w}" data-surge="{sg}"><span class="calc-name">{esc(n)}{f"<small>{esc(note)}</small>" if note else ""}</span>'
+        f'<span class="stepper"><button type="button" data-step="-1" aria-label="Fewer {esc(n)}">&minus;</button>'
+        f'<input type="number" inputmode="numeric" min="0" max="30" value="{d}" aria-label="Number of {esc(n)}">'
+        f'<button type="button" data-step="1" aria-label="More {esc(n)}">+</button></span></li>' for n, note, w, sg, d in CALC_ITEMS)
+    return f"""<section class="prose" id="calculator"><div class="wrap">
+<h2>How big a system do you need?</h2>
+<p>Choose what you want to keep running during an outage and for how long. You'll get a rough size, and you can send it straight to Junior for a proper quote.</p>
+<div class="calc" data-calc>
+<ul class="calc-list">{rows}</ul>
+<div class="field" style="max-width:280px"><label for="hours">Hours of backup you want</label>
+<select id="hours" name="hours"><option value="2">2 hours</option><option value="4" selected>4 hours</option><option value="6">6 hours</option><option value="8">8 hours</option><option value="12">12 hours (overnight)</option></select></div>
+<div class="calc-result" data-result aria-live="polite"></div>
+<button type="button" class="btn btn-primary" data-calc-wa>Send this to Junior on WhatsApp</button>
+<p class="calc-note">Kettles, geysers, stoves, irons and heaters use far more power. If you need those on backup, mention it and Junior will size a bigger system.</p>
+</div></div></section>"""
 
 # ---------------- Services ----------------
 ELECTRICAL = [
@@ -94,7 +127,7 @@ SOLAR = [
 </ul>
 <p>Wiring a backup system into a house is mains electrical work. Done badly, it can feed power back into the grid or overload circuits. Have it installed by a qualified electrician.</p>
 {CREDENTIAL}
-</div></section>""",
+</div></section>""" + calc_html(),
         "faq": [
             ("Can a backup system run my geyser or stove?", "It can, but it needs a much larger system. Most homes keep lights, plugs, Wi-Fi, TV and the fridge on backup, and leave heavy appliances on the grid."),
             ("Can I add solar panels later?", "Yes, if the inverter supports solar input. We plan for that from the start if you think you'll add panels."),
@@ -206,12 +239,13 @@ def footer():
     <nav class="footer-nav" aria-label="Footer"><a href="/electrical-services">Electrical services</a>{services}<a href="/areas">Areas we serve</a></nav>
     <p class="footer-copy">&copy; <span id="year"></span> {LEGAL}. Gauteng based, working across South Africa.</p>
   </div>
-</footer>"""
+</footer>
+<nav class="action-bar" aria-label="Quick contact"><a href="tel:{PHONE_TEL}">Call</a><a href="https://wa.me/{WHATSAPP}">WhatsApp</a><a class="primary" href="/quote">Get a quote</a></nav>"""
 
 def head(title, desc, path, ld, extra=""):
     url = SITE + path
     return f"""<!DOCTYPE html>
-<html lang="en-ZA">
+<html lang="en-ZA" data-wa="{WHATSAPP}" data-mail="{EMAIL}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -231,7 +265,8 @@ def head(title, desc, path, ld, extra=""):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
-<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>{extra}
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script defer src="/_vercel/insights/script.js"></script>{extra}
 </head>"""
 
 def business_ld():
@@ -277,11 +312,11 @@ def faq_html(faq, title="Questions"):
 def cta(text="Tell us what needs doing and where. We'll get back to you with a quote."):
     return f"""<section class="cta-band" id="contact"><div class="wrap">
 <h2 class="section-title">Get a quote</h2><p class="section-lede">{text}</p>
-<div class="page-actions"><a class="btn btn-primary" href="tel:{PHONE_TEL}">Call {PHONE_DISPLAY}</a>
-<a class="btn btn-ghost" href="https://wa.me/{WHATSAPP}">WhatsApp</a><a class="btn btn-ghost" href="{QUOTE_MAIL}">Email</a></div>
+<div class="page-actions"><a class="btn btn-primary" href="/quote">Build your quote</a><a class="btn btn-ghost" href="tel:{PHONE_TEL}">Call {PHONE_DISPLAY}</a>
+<a class="btn btn-ghost" href="https://wa.me/{WHATSAPP}">WhatsApp</a></div>
 </div></section>"""
 
-def subpage(path, title, desc, h1, lede, body, faq=None, crumbs=None, current=""):
+def subpage(path, title, desc, h1, lede, body, faq=None, crumbs=None, current="", job="", tools=False):
     crumbs = crumbs or [("Home", "/"), (h1, path)]
     graph = [business_ld(), crumbs_ld(crumbs), {"@type": "WebPage", "@id": SITE + path, "url": SITE + path, "name": title, "description": desc, "isPartOf": {"@id": f"{SITE}/#website"}, "about": {"@id": f"{SITE}/#business"}}]
     if faq: graph.append(faq_ld(faq))
@@ -295,14 +330,14 @@ def subpage(path, title, desc, h1, lede, body, faq=None, crumbs=None, current=""
 <p class="crumbs">{crumb_html}</p>
 <h1 class="page-title">{esc(h1)}</h1>
 <p class="page-lede">{lede}</p>
-<div class="page-actions"><a class="btn btn-primary" href="tel:{PHONE_TEL}">Call {PHONE_DISPLAY}</a><a class="btn btn-ghost" href="https://wa.me/{WHATSAPP}">WhatsApp for a quote</a></div>
+{'' if path == "/quote" else f"""<div class="page-actions"><a class="btn btn-primary" href="/quote{'?job=' + quote_plus(job) if job else ''}">Get a quote</a><a class="btn btn-ghost" href="tel:{PHONE_TEL}">Call {PHONE_DISPLAY}</a></div>"""}
 </div></section>
 {body}
 {faq_html(faq) if faq else ''}
-{cta()}
+{'' if path == "/quote" else cta()}
 </main>
 {footer()}
-<script src="/site.js"></script>
+<script src="/site.js"></script>{'<script src="/tools.js"></script>' if tools else ''}
 </body>
 </html>
 """
@@ -319,7 +354,7 @@ pages = []  # (path, priority)
 for s in SOLAR:
     others = "".join(f'<a class="card" href="/{o["slug"]}"><span class="card-title">{o["name"]}</span><span class="card-note">{o["short"]}</span><span class="card-more">Read more</span></a>' for o in SOLAR if o is not s)
     body = s["body"] + f'<section class="prose"><div class="wrap"><h2>Other solar services</h2><div class="card-grid">{others}</div><p style="margin-top:22px">We cover Gauteng and work across South Africa. <a href="/areas">See the areas we serve.</a></p></div></section>'
-    write(f'{s["slug"]}.html', subpage(f'/{s["slug"]}', s["title"], s["desc"], s["h1"], s["lede"], body, s["faq"], [("Home", "/"), ("Solar", "/solar-installation"), (s["h1"], f'/{s["slug"]}')] if s["slug"] != "solar-installation" else [("Home", "/"), (s["h1"], "/solar-installation")], current="/solar-installation"))
+    write(f'{s["slug"]}.html', subpage(f'/{s["slug"]}', s["title"], s["desc"], s["h1"], s["lede"], body, s["faq"], [("Home", "/"), ("Solar", "/solar-installation"), (s["h1"], f'/{s["slug"]}')] if s["slug"] != "solar-installation" else [("Home", "/"), (s["h1"], "/solar-installation")], current=(f'/{s["slug"]}' if s["slug"] == "backup-power" else "/solar-installation"), job=s["name"], tools=(s["slug"] == "backup-power")))
     pages.append((f'/{s["slug"]}', "0.8"))
 
 # Electrical page
@@ -337,6 +372,17 @@ el_body = f"""<section class="prose"><div class="wrap">
 </ul>
 <p class="muted">Electrical work in South Africa must be done by a qualified person. If anything about the job is beyond what we can safely do, we'll tell you.</p>
 </div></section>
+<section class="prose" id="emergency"><div class="wrap emergency">
+<h2>Power emergency?</h2>
+<p><strong>If you smell burning, see sparks or smoke, or a plug or switch is hot to touch:</strong></p>
+<ul>
+<li>If you can do it safely, switch off the main switch at the distribution board.</li>
+<li>Don't touch the damaged plug, switch or wiring, and keep children away.</li>
+<li>If there's a fire, get everyone out and call emergency services first (112 from a cellphone).</li>
+<li>Then call us on <a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a> to find and fix the fault.</li>
+</ul>
+<p class="muted">A breaker that keeps tripping is a warning, not a nuisance. Don't tape it up or swap it for a bigger one. Get the cause found.</p>
+</div></section>
 <section class="prose"><div class="wrap"><h2>Thinking about solar or backup power?</h2>
 <p>{OWNER} is also a SAPVIA-assessed PV GreenCard installer. See <a href="/solar-installation">solar installation</a> and <a href="/backup-power">inverter and battery backup</a>.</p></div></section>"""
 el_faq = [
@@ -344,7 +390,7 @@ el_faq = [
     ("My breaker keeps tripping. Can you find out why?", "Yes. Fault-finding is a big part of the work: we trace the cause, whether it's a faulty appliance, an overloaded circuit or damaged wiring, and fix that rather than just resetting the breaker."),
     ("Which areas do you cover?", "We're based in Gauteng and take jobs across South Africa. See the Areas page, then call or WhatsApp to check availability."),
 ]
-write("electrical-services.html", subpage("/electrical-services", e["title"], e["desc"], e["h1"], e["lede"], el_body, el_faq, current="/electrical-services"))
+write("electrical-services.html", subpage("/electrical-services", e["title"], e["desc"], e["h1"], e["lede"], el_body, el_faq, current="/electrical-services", job="Electrical work"))
 pages.append(("/electrical-services", "0.8"))
 
 # Areas page
@@ -367,6 +413,36 @@ areas_faq = [
 ]
 write("areas.html", subpage("/areas", "Areas We Serve: Gauteng & All 9 Provinces | Marotholi Electrical", "Electrician and solar installer based in Gauteng, serving Pretoria, Johannesburg, Ekurhuleni and all nine provinces of South Africa. Check your area.", "Areas we serve", "Based in Gauteng and working across all nine provinces of South Africa.", areas_body, areas_faq, current="/areas"))
 pages.append(("/areas", "0.7"))
+
+
+# Quote page
+def chips(group, options):
+    return f'<div class="chips" role="radiogroup" data-group="{group}">' + "".join(
+        f'<button type="button" class="chip" role="radio" aria-checked="false" data-value="{esc(o)}">{esc(o)}</button>' for o in options) + "</div>"
+JOBS = ["Electrical work", "Fault-finding", "DB board", "Lighting", "Plugs and sockets", "Rewiring"] + [s["name"] for s in SOLAR]
+prov_opts = "".join(f"<option>{p}</option>" for p in ALL_PROVINCES)
+quote_body = f"""<section class="prose"><div class="wrap">
+<form class="qb" data-qb novalidate onsubmit="return false">
+<fieldset><legend><span>1</span> What do you need?</legend>{chips("job", JOBS)}</fieldset>
+<fieldset><legend><span>2</span> What kind of property?</legend>{chips("place", ["House", "Flat or townhouse", "Business or shop", "Other"])}</fieldset>
+<fieldset><legend><span>3</span> Where are you?</legend>
+<div class="field-row"><div class="field"><label for="town">Town or suburb</label><input id="town" name="town" autocomplete="address-level2" placeholder="e.g. Soshanguve Block L"></div>
+<div class="field"><label for="province">Province</label><select id="province" name="province">{prov_opts}</select></div></div></fieldset>
+<fieldset><legend><span>4</span> How soon?</legend>{chips("when", ["Urgent: today", "This week", "This month", "Just getting prices"])}</fieldset>
+<fieldset><legend><span>5</span> Anything else?</legend>
+<div class="field"><label for="details">What's happening, or what do you want done?</label><textarea id="details" name="details" placeholder="e.g. Breaker trips when the kettle is on. Or: want backup for lights, TV and fridge."></textarea></div>
+<div class="field" style="margin-top:12px;max-width:340px"><label for="name">Your name (optional)</label><input id="name" name="name" autocomplete="given-name"></div></fieldset>
+<p class="crumbs" style="margin-bottom:8px">Your message</p>
+<pre class="qb-preview" data-preview aria-live="polite"></pre>
+<div class="qb-actions"><button type="button" class="btn btn-primary" data-send-wa>Send on WhatsApp</button><a class="btn btn-ghost" data-send-mail href="#">Send by email</a></div>
+<p class="qb-hint" data-hint></p>
+</form>
+<p class="muted" style="margin-top:28px">Prefer to talk? Call <a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a>. Thinking about backup power? Try the <a href="/backup-power#calculator">backup size calculator</a> first.</p>
+</div></section>"""
+q_faq = [("What happens after I send my message?", "Junior replies on WhatsApp or email, usually with a few questions or a time to come and look. Photos of the problem help him quote faster."),
+         ("Does this form store my details?", "No. It only writes the message for you. Nothing is sent until you press send in WhatsApp or your email app.")]
+write("quote.html", subpage("/quote", "Get a Quote | Marotholi Electrical Services", "Get a quote for electrical work, solar panels, backup power or solar geysers. Answer five quick questions and send your request on WhatsApp.", "Get a quote", "Answer five quick questions and we'll write the message for you. Send it on WhatsApp or by email.", quote_body, q_faq, current="/quote", tools=True))
+pages.append(("/quote", "0.9"))
 
 # Home page
 home_faq = [
@@ -398,7 +474,7 @@ home = f"""{head("Marotholi Electrical | Electrician & Solar Installer, South Af
       </h1>
       <p class="hero-copy-out">
         <span class="hero-title hero-title--small">Ready when<br>you need us.</span>
-        <span class="hero-actions"><a class="btn btn-primary" href="tel:{PHONE_TEL}">Call now</a><a class="btn btn-ghost" href="https://wa.me/{WHATSAPP}">WhatsApp</a></span>
+        <span class="hero-actions"><a class="btn btn-primary" href="tel:{PHONE_TEL}">Call now</a><a class="btn btn-ghost" href="/quote">Get a quote</a></span>
       </p>
     </div>
     <div class="scroll-cue" id="scrollCue"><span>Scroll</span><span class="scroll-cue-line"></span></div>

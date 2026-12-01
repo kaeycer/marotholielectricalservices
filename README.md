@@ -12,3 +12,9 @@ Phone, email and WhatsApp number are in the same settings block.
 
 ## Pages
 /  /electrical-services  /solar-installation  /backup-power  /solar-geysers  /solar-maintenance  /areas
+
+## Customer tools (tools.js)
+- /quote: quote builder. Writes a WhatsApp or email message; nothing is stored or sent by the site. /quote?job=Solar%20geysers preselects a job.
+- /backup-power#calculator: rough inverter and battery size from typical appliance figures, sendable on WhatsApp.
+- Phone action bar (Call / WhatsApp / Get a quote) on every page.
+- Vercel Web Analytics: turn on in the Vercel project (Analytics tab).
