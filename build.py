@@ -26,11 +26,11 @@ SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 100 10 5
 
 NAV = [("/electrical-services", "Electrical"), ("/solar-installation", "Solar"), ("/backup-power", "Backup power"), ("/areas", "Areas"), ("/quote", "Get a quote")]
 
-WA_LINK = f"https://wa.me/{WHATSAPP}?text=" + "Hi%20Junior%2C%20I%27d%20like%20a%20quote%20for%20"
+WA_LINK = f"https://wa.me/{WHATSAPP}?text=" + "Hi%20Marotholi%20Electrical%2C%20I%27d%20like%20a%20quote%20for%20"
 QUOTE_MAIL = f"mailto:{EMAIL}?subject=Quote%20request"
 
-CREDENTIAL = f"""<div class="credential">{SUN}<div><strong>SAPVIA-assessed PV GreenCard installer</strong>
-<p>{OWNER} has passed the SAPVIA PV GreenCard Assessment, the South African PV Industry Association's test of solar installation skills, covering both theory and practical work.</p></div></div>"""
+CREDENTIAL = f"""<div class="credential">{SUN}<div><strong>Led by a SAPVIA-assessed PV GreenCard installer</strong>
+<p>Our solar work is led by an installer who has passed the SAPVIA PV GreenCard Assessment, the South African PV Industry Association's test of solar installation skills, covering both theory and practical work.</p></div></div>"""
 
 
 CALC_ITEMS = [  # (name, note, running watts, surge watts, default count)
@@ -54,14 +54,14 @@ def calc_html():
         f'<button type="button" data-step="1" aria-label="More {esc(n)}">+</button></span></li>' for n, note, w, sg, d in CALC_ITEMS)
     return f"""<section class="prose" id="calculator"><div class="wrap">
 <h2>How big a system do you need?</h2>
-<p>Choose what you want to keep running during an outage and for how long. You'll get a rough size, and you can send it straight to Junior for a proper quote.</p>
+<p>Choose what you want to keep running during an outage and for how long. You'll get a rough size, and you can send it straight to us for a proper quote.</p>
 <div class="calc" data-calc>
 <ul class="calc-list">{rows}</ul>
 <div class="field" style="max-width:280px"><label for="hours">Hours of backup you want</label>
 <select id="hours" name="hours"><option value="2">2 hours</option><option value="4" selected>4 hours</option><option value="6">6 hours</option><option value="8">8 hours</option><option value="12">12 hours (overnight)</option></select></div>
 <div class="calc-result" data-result aria-live="polite"></div>
-<button type="button" class="btn btn-primary" data-calc-wa>Send this to Junior on WhatsApp</button>
-<p class="calc-note">Kettles, geysers, stoves, irons and heaters use far more power. If you need those on backup, mention it and Junior will size a bigger system.</p>
+<button type="button" class="btn btn-primary" data-calc-wa>Send this to us on WhatsApp</button>
+<p class="calc-note">Kettles, geysers, stoves, irons and heaters use far more power. If you need those on backup, mention it and we'll size a bigger system.</p>
 </div></div></section>"""
 
 # ---------------- Services ----------------
@@ -102,7 +102,7 @@ SOLAR = [
 </div></section>""",
         "faq": [
             ("Do I need batteries with solar panels?", "No. A grid-tied system works without batteries and lowers your daytime electricity use. You need batteries if you want power during outages or at night."),
-            ("What is a PV GreenCard installer?", "Someone who has passed the SAPVIA PV GreenCard Assessment, the South African PV Industry Association's test of solar installation skills. Junior Marotholi is a SAPVIA-assessed PV GreenCard installer."),
+            ("What is a PV GreenCard installer?", "Someone who has passed the SAPVIA PV GreenCard Assessment, the South African PV Industry Association's test of solar installation skills. Our solar work is led by a SAPVIA-assessed PV GreenCard installer."),
             ("Do you install outside Gauteng?", "Yes. We are based in Gauteng and take solar jobs across South Africa. Call or WhatsApp to check availability for your area."),
         ],
     },
@@ -384,7 +384,7 @@ el_body = f"""<section class="prose"><div class="wrap">
 <p class="muted">A breaker that keeps tripping is a warning, not a nuisance. Don't tape it up or swap it for a bigger one. Get the cause found.</p>
 </div></section>
 <section class="prose"><div class="wrap"><h2>Thinking about solar or backup power?</h2>
-<p>{OWNER} is also a SAPVIA-assessed PV GreenCard installer. See <a href="/solar-installation">solar installation</a> and <a href="/backup-power">inverter and battery backup</a>.</p></div></section>"""
+<p>Our solar work is led by a SAPVIA-assessed PV GreenCard installer. See <a href="/solar-installation">solar installation</a> and <a href="/backup-power">inverter and battery backup</a>.</p></div></section>"""
 el_faq = [
     ("Do you do residential and commercial work?", "Yes. We work on homes, shops, offices and other commercial buildings."),
     ("My breaker keeps tripping. Can you find out why?", "Yes. Fault-finding is a big part of the work: we trace the cause, whether it's a faulty appliance, an overloaded circuit or damaged wiring, and fix that rather than just resetting the breaker."),
@@ -439,7 +439,7 @@ quote_body = f"""<section class="prose"><div class="wrap">
 </form>
 <p class="muted" style="margin-top:28px">Prefer to talk? Call <a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a>. Thinking about backup power? Try the <a href="/backup-power#calculator">backup size calculator</a> first.</p>
 </div></section>"""
-q_faq = [("What happens after I send my message?", "Junior replies on WhatsApp or email, usually with a few questions or a time to come and look. Photos of the problem help him quote faster."),
+q_faq = [("What happens after I send my message?", "We reply on WhatsApp or email, usually with a few questions or a time to come and look. Photos of the problem help us quote faster."),
          ("Does this form store my details?", "No. It only writes the message for you. Nothing is sent until you press send in WhatsApp or your email app.")]
 write("quote.html", subpage("/quote", "Get a Quote | Marotholi Electrical Services", "Get a quote for electrical work, solar panels, backup power or solar geysers. Answer five quick questions and send your request on WhatsApp.", "Get a quote", "Answer five quick questions and we'll write the message for you. Send it on WhatsApp or by email.", quote_body, q_faq, current="/quote", tools=True))
 pages.append(("/quote", "0.9"))
@@ -447,7 +447,7 @@ pages.append(("/quote", "0.9"))
 # Home page
 home_faq = [
     ("What does Marotholi Electrical Services do?", "Residential and commercial electrical work (installations, fault-finding, DB boards, lighting, plugs, appliances and rewiring) plus solar: panel installation, inverter and battery backup, solar geysers, and solar maintenance."),
-    ("Is Junior Marotholi a certified solar installer?", "Junior Marotholi is a qualified electrician and a SAPVIA-assessed PV GreenCard installer, meaning he passed the South African PV Industry Association's PV GreenCard Assessment."),
+    ("Are your solar installers certified?", "Our solar work is led by a SAPVIA-assessed PV GreenCard installer: someone who has passed the South African PV Industry Association's PV GreenCard Assessment, covering both theory and practical installation."),
     ("Where do you work?", "We're based in Gauteng and work across all nine provinces of South Africa. See the Areas page for the towns and suburbs we cover."),
     ("How do I get a quote?", f"Call or WhatsApp {PHONE_DISPLAY}, or email {EMAIL}. Tell us what needs doing and where, with photos if you can."),
 ]
@@ -499,7 +499,7 @@ home = f"""{head("Marotholi Electrical | Electrician & Solar Installer, South Af
 <section class="about" id="about"><div class="wrap about-grid">
   <div class="about-copy">
     <h2 class="section-title">About</h2>
-    <p>{NAME} is run by {OWNER}, a qualified electrician working across residential and commercial jobs, and a SAPVIA-assessed PV GreenCard installer. The work ranges from a single faulty plug point to a full building rewire or a rooftop solar system, and every job gets the same attention: find the actual problem, fix it properly, leave the site safe.</p>
+    <p>{NAME} is a South African electrical and solar company working on homes and businesses. Every job is done by a qualified electrician, and our solar work is led by a SAPVIA-assessed PV GreenCard installer. The work ranges from a single faulty plug point to a full building rewire or a rooftop solar system, and every job gets the same attention: find the actual problem, fix it properly, leave the site safe.</p>
     <p>Electric solutions at hand is not just a line on a flyer. It is how the work gets done, on time and without shortcuts.</p>
   </div>
   <div class="about-frame"><img src="/assets/frames/frame_121.jpg" alt="Marotholi Electrical Services brand mark, a glowing lightning bolt" loading="lazy" width="1024" height="576"></div>
@@ -550,7 +550,7 @@ write("404.html", nf)
 urls = "".join(f"<url><loc>{SITE}{p if p != '/' else '/'}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>\n" for p, pr in pages)
 write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
 write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
-llms = [f"# {NAME}", "", f"> Qualified electrician and SAPVIA-assessed PV GreenCard solar installer, run by {OWNER}. Based in Gauteng, South Africa, and working across all nine provinces.", "",
+llms = [f"# {NAME}", "", f"> {LEGAL}: an electrical and solar company. Work done by qualified electricians; solar work led by a SAPVIA-assessed PV GreenCard installer. Based in Gauteng, South Africa, and working across all nine provinces.", "",
         f"- Phone / WhatsApp: {PHONE_DISPLAY}", f"- Email: {EMAIL}", "", "## Services", ""]
 llms += [f"- [Electrical services]({SITE}/electrical-services): " + ", ".join(n.lower() for n, _ in ELECTRICAL)]
 llms += [f"- [{s['name']}]({SITE}/{s['slug']}): {s['short']}" for s in SOLAR]

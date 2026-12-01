@@ -44,7 +44,7 @@
     function build(){
       var g = {};
       groups.forEach(function(r){ g[r.getAttribute('data-group')] = chipValue(r); });
-      var lines = ['Hi Junior, I\'d like a quote from Marotholi Electrical Services.', ''];
+      var lines = ['Hi Marotholi Electrical, I\'d like a quote.', ''];
       if(g.job) lines.push('Job: ' + g.job);
       if(g.place) lines.push('Property: ' + g.place);
       var where = [val('town'), val('province')].filter(Boolean).join(', ');
@@ -111,7 +111,7 @@
         '<div><span class="calc-num">' + Math.round(r.running) + ' W</span><span class="calc-lbl">running load</span></div>' +
         '<div><span class="calc-num">' + (r.inv ? r.inv + ' kVA' : '16 kVA+') + '</span><span class="calc-lbl">inverter, roughly</span></div>' +
         '<div><span class="calc-num">' + fmt(r.kwh) + ' kWh</span><span class="calc-lbl">battery for ' + r.hours + ' h</span></div>' +
-        '</div><p class="calc-note">A rough starting point from typical appliance figures. Junior confirms the real size on site.</p>';
+        '</div><p class="calc-note">A rough starting point from typical appliance figures. We confirm the real size on site.</p>';
       sendBtn.disabled = false;
     }
     calc.addEventListener('input', update);
@@ -126,7 +126,7 @@
     });
     sendBtn.addEventListener('click', function(){
       var r = compute(); if(!r.picked.length) return;
-      openWA('Hi Junior, I used the backup power calculator on your website.\n\nI want to keep on: ' + r.picked.join(', ') +
+      openWA('Hi Marotholi Electrical, I used the backup power calculator on your website.\n\nI want to keep on: ' + r.picked.join(', ') +
         '\nFor about ' + r.hours + ' hours\n\nEstimate: ' + Math.round(r.running) + ' W running, ' + (r.inv ? r.inv + ' kVA' : '16 kVA+') +
         ' inverter, ' + fmt(r.kwh) + ' kWh battery.\n\nCan you quote me? My area is: ');
     });
